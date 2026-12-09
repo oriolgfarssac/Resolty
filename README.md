@@ -1,6 +1,6 @@
 # Resolty
 
-Resolty is a multilingual prelaunch landing page for an AI management and optimization platform. Astro prerenders the English, Spanish, and Catalan pages. The Vercel adapter runs the waitlist and analytics endpoints on the server.
+Resolty is a multilingual product landing page for a pay-per-use AI workspace for businesses. Astro prerenders the English, Spanish, and Catalan pages. The Vercel adapter runs the waitlist and analytics endpoints on the server.
 
 ## Local development
 
@@ -13,7 +13,11 @@ npm run check
 npm run build
 ```
 
-Open the localhost URL printed by Astro. The site renders without Supabase. In that configuration valid requests return a localized service-unavailable message. The dashboard is an HTML and SVG concept with example data.
+Open the localhost URL printed by Astro. The site renders without Supabase. In that configuration valid requests return a localized service-unavailable message. The interactive product demonstrations use illustrative data. The main access actions link to the public Resolty App registration and login routes.
+
+## Pricing calculator
+
+The estimate compares the team's current subscriptions with one monthly purchase of the estimated usage credits, before tax. Annual totals assume the same monthly usage for 12 months. The calculator uses the App's documented starting recharge fee (15%) and matches its cent rounding for a single recharge. Set `RECHARGE_FEE_BPS` to the current approved production value if it differs and rebuild before deploying. Billing and checkout show the applicable fee and total.
 
 ## Connect Supabase
 

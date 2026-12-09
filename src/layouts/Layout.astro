@@ -7,42 +7,57 @@ const t = copy[lang];
 const pageTitle = title ? title + ' — Resolty' : t.title;
 const url = (locale: Locale) => new URL(pathFor(locale) + suffix, Astro.site);
 const logoUrl = new URL('/logo.png', Astro.site).href;
+const shareImage = new URL('/social-preview.png', Astro.site).href;
 const organization = {
-  '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': new URL('/#organization', Astro.site).href,
   name: 'Resolty',
   url: url('en').href,
   logo: logoUrl,
 };
-const keywords = { en: 'en', es: 'es-ES', ca: 'ca' };
+const languageTags = { en: 'en', es: 'es-ES', ca: 'ca' };
 const ogLocales = { en: 'en_GB', es: 'es_ES', ca: 'ca_ES' };
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    organization,
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', Astro.site).href,
+      name: 'Resolty',
+      url: url('en').href,
+      inLanguage: Object.values(languageTags),
+      publisher: { '@id': organization['@id'] },
+    },
+  ],
+};
 ---
 <!doctype html>
-<html lang={keywords[lang]}>
+<html lang={languageTags[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111117" />
+    <meta name="theme-color" content="#101012" />
     <meta name="color-scheme" content="dark" />
     <title>{pageTitle}</title>
     <meta name="description" content={t.description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
-    <link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any" />
     <link rel="canonical" href={url(lang)} />
-    {locales.map((item) => <link rel="alternate" hreflang={keywords[item]} href={url(item)} />)}
+    {locales.map((item) => <link rel="alternate" hreflang={languageTags[item]} href={url(item)} />)}
     <link rel="alternate" hreflang="x-default" href={url('en')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Resolty" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={t.description} />
     <meta property="og:url" content={url(lang)} />
-    <meta property="og:image" content={logoUrl} />
+    <meta property="og:image" content={shareImage} />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="192" />
-    <meta property="og:image:height" content="192" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Resolty" />
-    {lang === 'en' && !suffix && <script type="application/ld+json" set:html={JSON.stringify(organization).replaceAll('<', '\u003c')} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {lang === 'en' && !suffix && <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\u003c')} />}
     <meta property="og:locale" content={ogLocales[lang]} />
     {locales.filter((item) => item !== lang).map((item) => <meta property="og:locale:alternate" content={ogLocales[item]} />)}
   </head>

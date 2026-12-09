@@ -2,24 +2,87 @@
 import Layout from '../layouts/Layout.astro';
 import Navigation from './Navigation.astro';
 import Hero from './Hero.astro';
-import Problem from './Problem.astro';
+import ProductPreview from './ProductPreview.astro';
 import HowItWorks from './HowItWorks.astro';
 import Benefits from './Benefits.astro';
+import Pricing from './Pricing.astro';
 import EarlyAccess from './EarlyAccess.astro';
 import FAQ from './FAQ.astro';
 import Footer from './Footer.astro';
-import type { Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+import { copy, type Locale } from '../lib/i18n';
+import { registrationUrl } from '../lib/product';
+
 const { lang } = Astro.props as { lang: Locale };
+const t = copy[lang];
+const providers = [
+  { icon: 'openai', name: 'OpenAI' },
+  { icon: 'anthropic', name: 'Anthropic' },
+  { icon: 'google', name: 'Google' },
+];
 ---
 <Layout {lang}>
   <Navigation {lang} />
   <main id="main" data-landing>
     <Hero {lang} />
-    <Problem {lang} />
+    <ProductPreview {lang} />
+    <section class="wrap provider-section" aria-labelledby="providers-title">
+      <div>
+        <h2 id="providers-title">{t.providers.title}</h2>
+        <p>{t.providers.body}</p>
+      </div>
+      <ul class="provider-list">
+        {providers.map(({ icon, name }) => (
+          <li><img src={`/providers/${icon}.svg`} loading="lazy" width="25" height="25" alt="" />{name}</li>
+        ))}
+      </ul>
+    </section>
     <HowItWorks {lang} />
-    <EarlyAccess {lang} />
     <Benefits {lang} />
+    <section class="section wrap work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <p class="eyebrow">{t.work.label}</p>
+        <h2 id="work-title">{t.work.title}</h2>
+        <p class="section-copy">{t.work.body}</p>
+      </div>
+      <ul class="artifact-list">
+        {t.work.documents.map(([type, name, description], i) => (
+          <li>
+            <div class:list={['artifact-preview', `artifact-${i}`]} aria-hidden="true">
+              {i === 0 && <div class="artifact-slide"><strong>{name}</strong><i></i><i></i><i></i></div>}
+              {i === 1 && <div class="artifact-report"><strong>{name}</strong><i></i><i></i><i></i><i></i></div>}
+              {i === 2 && <div class="artifact-sheet"><strong>{name}</strong><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div>}
+            </div>
+            <span class="artifact-type">{type}</span>
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="work-other">{t.work.other}</p>
+    </section>
+    <Pricing {lang} />
+    <section class="section security" id="security" aria-labelledby="security-title">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">{t.security.label}</p>
+          <h2 id="security-title">{t.security.title}</h2>
+          <p class="section-copy">{t.security.body}</p>
+        </div>
+        <ul class="security-list">
+          {t.security.items.map(([title, body]) => <li><Icon name="check" /><div><h3>{title}</h3><p>{body}</p></div></li>)}
+        </ul>
+      </div>
+    </section>
     <FAQ {lang} />
+    <section class="section closing" aria-labelledby="closing-title">
+      <div class="wrap">
+        <h2 id="closing-title">{t.closing.title}</h2>
+        <p>{t.closing.body}</p>
+        <a class="button" data-cta href={registrationUrl}>{t.cta}<Icon name="arrow" /></a>
+      </div>
+    </section>
+    <EarlyAccess {lang} />
   </main>
   <Footer {lang} />
 </Layout>

@@ -1,20 +1,35 @@
 ---
 import Icon from './Icon.astro';
-import ProductPreview from './ProductPreview.astro';
 import { copy, type Locale } from '../lib/i18n';
+import { registrationUrl } from '../lib/product';
+
 const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang];
+
+// Sample the two faces of Resolty's diamond mark on a character grid.
+const shades = '·:;+*x#%@';
+const art = Array.from({ length: 25 }, (_, row) => Array.from({ length: 55 }, (_, column) => {
+  const x = (column - 27) / 25;
+  const y = (row - 12) / 11;
+  const u = x + y;
+  const v = x - y;
+  const inside = Math.abs(u) < .99 && Math.abs(v) < .99;
+  if (!inside || (v < -.43 && v > -.61)) return (row + column) % 4 === 0 ? '·' : ' ';
+  const texture = .3 + (1 - y) * .19 + Math.sin(column * 1.15 + row * .68) * .17;
+  const shade = Math.round(texture * 7 + (v > -.43 ? 2 : 0));
+  return shades[Math.max(0, Math.min(shades.length - 1, shade))];
+}).join('')).join('\n');
 ---
 <section class="wrap hero" aria-labelledby="headline">
   <div class="hero-copy">
-    <p class="status"><i></i>{t.prelaunch}</p>
+    <p class="eyebrow">{t.positioning}</p>
     <h1 id="headline">{t.headline[0]} <span>{t.headline[1]}</span></h1>
     <p class="intro">{t.intro}</p>
     <div class="hero-actions">
-      <a class="button" data-cta href="#early-access">{t.cta}<Icon name="arrow" /></a>
-      <a class="secondary" href="#how-it-works">{t.secondary}<Icon name="down" /></a>
+      <a class="button" data-cta href={registrationUrl}>{t.cta}<Icon name="arrow" /></a>
+      <a class="secondary" href="#product">{t.secondary}<Icon name="down" /></a>
     </div>
     <ul class="reassurance">{t.reassurance.map((item) => <li><Icon name="check" />{item}</li>)}</ul>
   </div>
-  <ProductPreview {lang} />
+  <div class="hero-art" aria-hidden="true"><pre>{art}</pre></div>
 </section>

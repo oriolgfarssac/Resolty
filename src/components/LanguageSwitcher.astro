@@ -1,11 +1,16 @@
 ---
 import Icon from './Icon.astro';
 import { copy, locales, pathFor, type Locale } from '../lib/i18n';
-const { lang, suffix = '' } = Astro.props as { lang: Locale; suffix?: string };
+
+const { lang, suffix = '', inFooter = false } = Astro.props as { lang: Locale; suffix?: string; inFooter?: boolean };
+const Wrapper = inFooter ? 'div' : 'nav';
 const names = { en: 'English', es: 'Español', ca: 'Català' };
 ---
-<nav class="languages" aria-label={copy[lang].language}>
+<Wrapper class="languages" role={inFooter ? 'group' : undefined} aria-label={copy[lang].language}>
   <Icon name="globe" />
-  {locales.map((item) => <a href={pathFor(item) + suffix} hreflang={item} lang={item}
-    aria-label={names[item]} aria-current={item === lang ? 'page' : undefined} data-language={item}>{item.toUpperCase()}</a>)}
-</nav>
+  {locales.map((item) => {
+    const code = item.toUpperCase();
+    return <a href={pathFor(item) + suffix} hreflang={item === 'es' ? 'es-ES' : item} lang={item}
+      aria-label={`${code} – ${names[item]}`} aria-current={item === lang ? 'page' : undefined} data-language={item}>{code}</a>;
+  })}
+</Wrapper>

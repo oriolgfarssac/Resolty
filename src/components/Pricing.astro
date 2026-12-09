@@ -1,0 +1,93 @@
+---
+import Icon from './Icon.astro';
+import { copy, type Locale } from '../lib/i18n';
+import { compareCosts, pricingDefaults } from '../lib/pricing';
+
+const { lang } = Astro.props as { lang: Locale };
+const t = copy[lang].pricing;
+const locale = lang === 'en' ? 'en-IE' : lang;
+const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
+const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 });
+// The App's billing migration and documented starting rate use 1500 basis points.
+const configuredFee = process.env.RECHARGE_FEE_BPS;
+const feeBps = configuredFee && /^\d{1,5}$/.test(configuredFee) && Number(configuredFee) <= 10000
+  ? Number(configuredFee)
+  : 1500;
+const rate = percent.format(feeBps / 10000);
+const { employees, subscriptions, consumption } = pricingDefaults;
+const estimate = compareCosts(employees, subscriptions, consumption, feeBps);
+const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extra : t.equal;
+---
+<section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">{t.label}</p>
+      <h2 id="pricing-title">{t.title}</h2>
+      <p class="section-copy">{t.body}</p>
+      <ul class="price-points">{t.points.map((point) => <li><Icon name="check" />{point}</li>)}</ul>
+    </div>
+    <div class="calculator">
+      <h3>{t.calculator}</h3>
+      <p id="pricing-assumptions">{t.assumptions.replace('{fee}', rate)}</p>
+      <form data-calculator data-fee={feeBps} data-locale={locale} data-savings={JSON.stringify(t.savings)}
+        data-extra={JSON.stringify(t.extra)} data-equal={JSON.stringify(t.equal)} aria-describedby="pricing-assumptions">
+        <fieldset disabled>
+          <legend class="visually-hidden">{t.inputs}</legend>
+          <label for="price-employees">{t.employees}</label>
+          <input id="price-employees" name="employees" type="number" min="1" max="10000" step="1" value={employees} required />
+          <label for="price-subscriptions">{t.subscriptions}</label>
+          <input id="price-subscriptions" name="subscriptions" type="number" min="0" max="100000" step=".01" value={subscriptions} required />
+          <label for="price-consumption">{t.consumption}</label>
+          <input id="price-consumption" name="consumption" type="number" min="0" max="100000" step=".01" value={consumption} required />
+        </fieldset>
+        <noscript><p>{t.noScript}</p></noscript>
+        <p data-invalid hidden role="status">{t.invalid}</p>
+        <dl class="price-results" aria-live="polite" aria-atomic="true">
+          <div><dt>{t.existing}</dt><dd data-existing>{money.format(estimate.existing / 100)}</dd></div>
+          <div><dt>{t.resolty}</dt><dd data-resolty>{money.format(estimate.resolty / 100)}</dd></div>
+          <div><dt data-monthly-label>{outcome[0]}</dt><dd data-monthly>{money.format(Math.abs(estimate.monthly) / 100)}</dd></div>
+          <div><dt data-annual-label>{outcome[1]}</dt><dd data-annual>{money.format(Math.abs(estimate.annual) / 100)}</dd></div>
+        </dl>
+      </form>
+    </div>
+  </div>
+</section>
+<script>
+  import { compareCosts } from '../lib/pricing';
+
+  const calculator = document.querySelector<HTMLFormElement>('[data-calculator]');
+  if (calculator) {
+    const fields = calculator.querySelector('fieldset')!;
+    const employees = calculator.querySelector<HTMLInputElement>('[name=employees]')!;
+    const subscriptions = calculator.querySelector<HTMLInputElement>('[name=subscriptions]')!;
+    const consumption = calculator.querySelector<HTMLInputElement>('[name=consumption]')!;
+    const invalid = calculator.querySelector<HTMLElement>('[data-invalid]')!;
+    const results = calculator.querySelector<HTMLElement>('.price-results')!;
+    const fee = Number(calculator.dataset.fee);
+    const money = new Intl.NumberFormat(calculator.dataset.locale, { style: 'currency', currency: 'EUR' });
+    const savings = JSON.parse(calculator.dataset.savings!);
+    const extra = JSON.parse(calculator.dataset.extra!);
+    const equal = JSON.parse(calculator.dataset.equal!);
+    const set = (key: string, value: string) => {
+      calculator.querySelector<HTMLElement>(`[data-${key}]`)!.textContent = value;
+    };
+
+    fields.disabled = false;
+    calculator.addEventListener('submit', (event) => event.preventDefault());
+    calculator.addEventListener('input', () => {
+      const valid = calculator.checkValidity();
+      invalid.hidden = valid;
+      results.hidden = !valid;
+      if (!valid) return;
+
+      const estimate = compareCosts(employees.valueAsNumber, subscriptions.valueAsNumber, consumption.valueAsNumber, fee);
+      const outcome = estimate.monthly > 0 ? savings : estimate.monthly < 0 ? extra : equal;
+      set('existing', money.format(estimate.existing / 100));
+      set('resolty', money.format(estimate.resolty / 100));
+      set('monthly-label', outcome[0]);
+      set('annual-label', outcome[1]);
+      set('monthly', money.format(Math.abs(estimate.monthly) / 100));
+      set('annual', money.format(Math.abs(estimate.annual) / 100));
+    });
+  }
+</script>

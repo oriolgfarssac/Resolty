@@ -1,43 +1,92 @@
 ---
 import Icon from './Icon.astro';
 import { copy, type Locale } from '../lib/i18n';
+
 const { lang } = Astro.props as { lang: Locale };
 const d = copy[lang].demo;
-const parts = ['52%', '31%', '17%'];
+const locale = lang === 'en' ? 'en-IE' : lang;
+const euros = (amount: number, digits = 2) => new Intl.NumberFormat(locale, {
+  style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits,
+}).format(amount);
+const panels = ['chat', 'usage', 'team'];
+const models = [
+  { icon: 'anthropic', name: 'Claude', cost: .0042 },
+  { icon: 'google', name: 'Gemini', cost: .0028 },
+];
+const modelUsage = [
+  { icon: 'anthropic', name: 'Claude', amount: 24.36, share: '52%' },
+  { icon: 'google', name: 'Gemini', amount: 14.52, share: '31%' },
+  { icon: 'openai', name: 'GPT', amount: 7.92, share: '17%' },
+];
 ---
-<figure class="preview">
+<section class="wrap product" id="product" aria-labelledby="product-title">
+  <div class="product-intro">
+    <h2 id="product-title">{d.title}</h2>
+    <p>{d.label}</p>
+  </div>
   <div class="dashboard">
-    <div class="preview-sidebar" aria-hidden="true">
-      <div class="preview-brand"><img src="/mark.svg" width="24" height="24" alt="" />Resolty</div>
-      <ul>
-        <li><Icon name="grid" />{d.overview}</li>
-        <li><Icon name="chart" />{d.comparison}</li>
-        <li><Icon name="stack" />{d.recommended}</li>
-      </ul>
-    </div>
+    <aside class="preview-sidebar" aria-hidden="true">
+      <div class="preview-brand"><img src="/mark.svg" width="23" height="23" alt="" />Resolty</div>
+      <div class="preview-workspace"><span>A</span><strong>{d.workspace}</strong></div>
+      <ul>{d.panels.map((label, i) => <li><Icon name={i === 0 ? 'stack' : i === 1 ? 'chart' : 'grid'} />{label}</li>)}</ul>
+    </aside>
     <div class="preview-main">
-      <div class="window-bar"><Icon name="grid" />{d.workspace}</div>
-      <div class="dash-body">
-        <div class="dash-title"><strong>{d.overview}</strong><span>{d.period}</span></div>
-        <div class="usage-card">
-          <div class="spend"><span>{d.spend}</span><strong>{d.currency}</strong><small>{d.usage}</small></div>
-          <div class="metric">
-            <strong>{d.comparison}</strong>
-            <div class="segments" aria-hidden="true">{parts.map((part) => <i style={'flex-basis:' + part}></i>)}</div>
-            <div class="legend">{d.workflows.map((item, i) => <span><i></i>{item} {parts[i]}</span>)}</div>
-          </div>
+      <fieldset class="demo-picker">
+        <legend class="visually-hidden">{d.chooseView}</legend>
+        {panels.map((key, i) => (
+          <label>
+            <input class="visually-hidden" type="radio" name="product-demo" value={key} checked={i === 0} />
+            <span>{d.panels[i]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="demo-pane" data-demo="chat">
+        <h3>{d.conversation}</h3>
+        <ol class="chat-thread">
+          {models.map(({ icon, name, cost }, i) => (
+            <li>
+              <p class="chat-prompt">{d.prompts[i]}</p>
+              <div class="chat-answer">
+                <div class="model-meta">
+                  <img src={`/providers/${icon}.svg`} loading="lazy" width="16" height="16" alt="" />
+                  <strong>{name}</strong><span>{d.selections[i]}</span>
+                  <span class="demo-cost">{d.responseCost} {euros(cost, 4)}</span>
+                </div>
+                <p>{d.replies[i]}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="demo-pane" data-demo="usage">
+        <div class="pane-title"><h3>{d.panels[1]}</h3><span>{d.period}</span></div>
+        <div class="demo-metrics">
+          <div><span>{d.spend}</span><strong>{euros(46.80)}</strong></div>
+          <div><span>{d.balance}</span><strong>{euros(53.20)}</strong></div>
         </div>
-        <div class="models">
-          <strong class="recommended">{d.recommended}</strong>
-          <table><thead class="visually-hidden"><tr>{d.columns.map((item) => <th scope="col">{item}</th>)}</tr></thead>
-            <tbody>{['Mistral', 'DeepSeek'].map((model, i) => <tr>
-              <th scope="row"><span class:list={['model-icon', { second: i === 1 }]} aria-hidden="true">{model[0]}</span>{model}</th>
-              <td>{d.tasks[i]}</td><td><span class="fit">{d.fits[i]}</span></td>
-            </tr>)}</tbody>
-          </table>
+        <h4>{d.byModel}</h4>
+        <ul class="model-spend">
+          {modelUsage.map(({ icon, name, amount, share }) => (
+            <li>
+              <img src={`/providers/${icon}.svg`} loading="lazy" width="17" height="17" alt="" /><span>{name}</span>
+              <span class="model-bar" aria-hidden="true"><i style={`width:${share}`}></i></span>
+              <strong>{euros(amount)}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="demo-pane" data-demo="team">
+        <h3>{d.panels[2]}</h3>
+        <div class="demo-metrics">
+          <div><span>{d.workspaceLimit}</span><strong>{euros(120, 0)}</strong></div>
+          <div><span>{d.memberLimit}</span><strong>{euros(30, 0)}</strong></div>
         </div>
+        <dl class="demo-permissions">
+          <div><dt>{d.role}</dt><dd>{d.employee}</dd></div>
+          <div><dt>{d.approvedModels}</dt><dd>Claude, Gemini</dd></div>
+          <div><dt>{d.approvedProcessors}</dt><dd>Anthropic, Google</dd></div>
+        </dl>
       </div>
     </div>
   </div>
-  <figcaption>{d.label}</figcaption>
-</figure>
+</section>

@@ -5,37 +5,39 @@ const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang];
 const f = t.form;
 ---
-<section class="early" id="early-access" aria-labelledby="early-title">
-  <div class="wrap early-inner">
-    <div class="early-copy">
-      <p class="eyebrow">{t.early.label}</p><h2 id="early-title">{t.early.title}</h2><p>{t.early.body}</p>
-      <ul>{t.early.points.map((item) => <li><Icon name="check" />{item}</li>)}</ul>
-    </div>
-    <div class="form-panel">
-      <form method="post" action="/api/early-access/" data-lang={lang} data-messages={JSON.stringify({ cta: t.cta, form: { invalid: f.invalid, sending: f.sending, unavailable: f.unavailable } })} data-waitlist>
-        <input type="hidden" name="locale" value={lang} />
-        <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
-        <div class="fields">
-          <label>{f.name}<input name="name" autocomplete="name" required minlength="2" maxlength="120" /></label>
-          <label>{f.email}<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
-          <label>{f.company}<input name="company" autocomplete="organization" required minlength="2" maxlength="160" /></label>
-          <label>{f.spend}<select name="spend" required><option value="" disabled selected>{f.choose}</option>
-            {spending.map((item, i) => <option value={item}>{f.ranges[i]}</option>)}
-          </select></label>
+<section class="early" id="early-access" aria-label={t.early.label}>
+  <details class="wrap early-disclosure" id="access-form">
+    <summary>{t.early.title}</summary>
+    <div class="early-inner">
+      <div class="early-copy">
+        <h2 id="early-title">{t.early.label}</h2><p>{t.early.body}</p>
+      </div>
+      <div class="form-panel">
+        <form method="post" action="/api/early-access/" data-lang={lang} data-messages={JSON.stringify({ cta: t.early.cta, form: { invalid: f.invalid, sending: f.sending, unavailable: f.unavailable } })} data-waitlist>
+          <input type="hidden" name="locale" value={lang} />
+          <div hidden><input name="website" tabindex="-1" autocomplete="off" /></div>
+          <div class="fields">
+            <label>{f.name}<input name="name" autocomplete="name" required minlength="2" maxlength="120" /></label>
+            <label>{f.email}<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+            <label>{f.company}<input name="company" autocomplete="organization" required minlength="2" maxlength="160" /></label>
+            <label>{f.spend}<select name="spend" required><option value="" disabled selected>{f.choose}</option>
+              {spending.map((item, i) => <option value={item}>{f.ranges[i]}</option>)}
+            </select></label>
+          </div>
+          <fieldset><legend>{f.tools} <small>({f.optional})</small></legend>
+            <div class="chips">{tools.map((item, i) => <label><input type="checkbox" name="tools" value={item} /><span>{f.toolChoices[i - 4] ?? item}</span></label>)}</div>
+          </fieldset>
+          <label>{f.use} <small>({f.optional})</small><textarea name="use" rows="2" maxlength="500"></textarea></label>
+          <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>{f.consent} <a href={pathFor(lang) + 'privacy/'}>{t.privacy}</a>.</span></label>
+          <p class="form-error" tabindex="-1" role="alert" hidden></p>
+          <button class="button" type="submit"><span>{t.early.cta}</span><Icon name="arrow" /></button>
+        </form>
+        <div class="success" hidden tabindex="-1">
+          <span class="tile-icon"><Icon name="check" /></span><h3>{f.success}</h3><p>{f.successBody}</p>
         </div>
-        <fieldset><legend>{f.tools} <small>({f.optional})</small></legend>
-          <div class="chips">{tools.map((item, i) => <label><input type="checkbox" name="tools" value={item} /><span>{f.toolChoices[i - 4] ?? item}</span></label>)}</div>
-        </fieldset>
-        <label>{f.use} <small>({f.optional})</small><textarea name="use" rows="2" maxlength="500"></textarea></label>
-        <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>{f.consent} <a href={pathFor(lang) + 'privacy/'}>{t.privacy}</a>.</span></label>
-        <p class="form-error" tabindex="-1" role="alert" hidden></p>
-        <button class="button" type="submit"><span>{t.cta}</span><Icon name="arrow" /></button>
-      </form>
-      <div class="success" hidden tabindex="-1">
-        <span class="tile-icon"><Icon name="check" /></span><h3>{f.success}</h3><p>{f.successBody}</p>
       </div>
     </div>
-  </div>
+  </details>
 </section>
 <script>
   import { track } from '../scripts/analytics';
