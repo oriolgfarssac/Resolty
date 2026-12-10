@@ -78,11 +78,25 @@ ul { margin: 0; padding: 0; list-style: none; }
   html.smooth-anchors { scroll-behavior: smooth; }
   .hero-art .scroll-revealed { animation: mark-in .85s ease-out both; }
   @keyframes mark-in { from { opacity: .4; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-  .scroll-revealed { animation: scroll-in .44s ease-out; }
+  .scroll-revealed { animation: scroll-in .44s ease-out backwards; }
   :is(.steps, .chat-thread) > :nth-child(2).scroll-revealed,
   .artifact-list > :nth-child(2) .scroll-revealed { animation-delay: 55ms; }
   .steps > :nth-child(3).scroll-revealed,
   .artifact-list > :nth-child(3) .scroll-revealed { animation-delay: 105ms; }
+  .routing-flow.scroll-revealed { animation: none; }
+  .routing-flow.scroll-revealed .routing-track > li { animation: scroll-in .42s ease-out backwards; }
+  .routing-flow.scroll-revealed .routing-track > li:nth-child(2) { animation-delay: 80ms; }
+  .routing-flow.scroll-revealed .routing-track > li:nth-child(3) { animation-delay: 160ms; }
+  .routing-flow.scroll-revealed .routing-track > li:nth-child(4) { animation-delay: 240ms; }
+  .routing-flow.scroll-revealed .routing-track > li:not(:last-child)::after {
+    transform-origin: top;
+    animation: routing-connect .35s ease-out backwards;
+  }
+  .routing-flow.scroll-revealed .routing-track > li:nth-child(2)::after { animation-delay: 80ms; }
+  .routing-flow.scroll-revealed .routing-track > li:nth-child(3)::after { animation-delay: 160ms; }
+  @keyframes routing-connect { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+  html[data-motion-paused] :is(.scroll-revealed, .routing-track > li),
+  html[data-motion-paused] .routing-track > li::after { animation-play-state: paused; }
   @keyframes scroll-in { from { opacity: .77; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

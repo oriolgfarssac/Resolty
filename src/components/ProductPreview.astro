@@ -49,7 +49,7 @@ const modelUsage = [
               <div class="chat-answer">
                 <div class="model-meta">
                   <img src={`/providers/${icon}.svg`} loading="lazy" width="16" height="16" alt="" />
-                  <strong>{name}</strong><span>{d.selections[i]}</span>
+                  <strong>{name}</strong><span class:list={['demo-mode', { 'demo-mode-auto': i === 0 }]}>{d.selections[i]}</span>
                   <span class="demo-cost">{d.responseCost} {euros(cost, 4)}</span>
                 </div>
                 {i === 0 && <p class="demo-reason">{d.autoReason}</p>}

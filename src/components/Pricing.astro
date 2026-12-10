@@ -1,14 +1,14 @@
 ---
 import Icon from './Icon.astro';
 import { copy, type Locale } from '../lib/i18n';
-import { compareCosts, pricingDefaults } from '../lib/pricing';
+import { compareCosts, comparisonShares, priceControls, pricingDefaults } from '../lib/pricing';
 
 const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang].pricing;
 const locale = lang === 'en' ? 'en-IE' : lang;
 const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
+const integer = new Intl.NumberFormat(locale);
 const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 });
-// The App's billing migration and documented starting rate use 1500 basis points.
 const configuredFee = process.env.RECHARGE_FEE_BPS;
 const feeBps = configuredFee && /^\d{1,5}$/.test(configuredFee) && Number(configuredFee) < 10000
   ? Number(configuredFee)
@@ -17,6 +17,8 @@ const rate = percent.format(feeBps / 10000);
 const { employees, subscriptions, consumption } = pricingDefaults;
 const estimate = compareCosts(employees, subscriptions, consumption, feeBps);
 const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extra : t.equal;
+const [existingShare, resoltyShare] = comparisonShares(estimate.existing, estimate.resolty);
+const formatValue = (key: string, value: number) => (key === 'employees' ? integer : money).format(value);
 ---
 <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap split">
@@ -30,64 +32,124 @@ const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extr
       <h3>{t.calculator}</h3>
       <p id="pricing-assumptions">{t.assumptions.replace('{fee}', rate)}</p>
       <form data-calculator data-fee={feeBps} data-locale={locale} data-savings={JSON.stringify(t.savings)}
-        data-extra={JSON.stringify(t.extra)} data-equal={JSON.stringify(t.equal)} aria-describedby="pricing-assumptions">
-        <fieldset disabled>
+        data-extra={JSON.stringify(t.extra)} data-equal={JSON.stringify(t.equal)} data-no-baseline={t.noBaseline}
+        aria-describedby="pricing-assumptions">
+        <fieldset data-price-controls disabled>
           <legend class="visually-hidden">{t.inputs}</legend>
-          <label for="price-employees">{t.employees}</label>
-          <input id="price-employees" name="employees" type="number" min="1" max="10000" step="1" value={employees} required />
-          <label for="price-subscriptions">{t.subscriptions}</label>
-          <input id="price-subscriptions" name="subscriptions" type="number" min="0" max="100000" step=".01" value={subscriptions} required />
-          <label for="price-consumption">{t.consumption}</label>
-          <input id="price-consumption" name="consumption" type="number" min="0" max="100000" step=".01" value={consumption} required />
+          {priceControls.map(({ key, min, max, step }) => (
+            <div class="price-control">
+              <div class="price-control-heading">
+                <label for={`price-${key}`}>{t[key]}</label>
+                <span data-current={key} aria-hidden="true">{formatValue(key, pricingDefaults[key])}</span>
+              </div>
+              <input id={`price-${key}`} name={key} type="range" min={min} max={max} step={step} value={pricingDefaults[key]}
+                aria-valuetext={formatValue(key, pricingDefaults[key])}
+                style={`--price-progress:${(pricingDefaults[key] - min) / (max - min) * 100}%`} />
+              <div class="price-range-labels" aria-hidden="true">
+                <span>{formatValue(key, min)}</span><span data-range-max={key}>{formatValue(key, max)}</span>
+              </div>
+            </div>
+          ))}
+          <details class="precise-prices">
+            <summary>{t.precise}</summary>
+            {priceControls.map(({ key, min, preciseMax, step }) => (
+              <label>
+                {t[key]}
+                <input data-precise={key} type="number" min={min} max={preciseMax} step={step} value={pricingDefaults[key]} required />
+              </label>
+            ))}
+          </details>
         </fieldset>
         <noscript><p>{t.noScript}</p></noscript>
         <p data-invalid hidden role="status">{t.invalid}</p>
-        <dl class="price-results" aria-live="polite" aria-atomic="true">
-          <div><dt>{t.existing}</dt><dd data-existing>{money.format(estimate.existing / 100)}</dd></div>
-          <div><dt>{t.resolty}</dt><dd data-resolty>{money.format(estimate.resolty / 100)}</dd></div>
+        <dl class="price-results">
+          <div class="price-comparison">
+            <dt>{t.existing}</dt><dd data-existing>{money.format(estimate.existing / 100)}</dd>
+            <dd class="price-bar" data-existing-bar aria-hidden="true" style={`--price-share:${existingShare}%`}></dd>
+          </div>
+          <div class="price-comparison">
+            <dt>{t.resolty}</dt><dd data-resolty>{money.format(estimate.resolty / 100)}</dd>
+            <dd class="price-bar" data-resolty-bar aria-hidden="true" style={`--price-share:${resoltyShare}%`}></dd>
+          </div>
           <div><dt data-monthly-label>{outcome[0]}</dt><dd data-monthly>{money.format(Math.abs(estimate.monthly) / 100)}</dd></div>
-          <div><dt data-annual-label>{outcome[1]}</dt><dd data-annual>{money.format(Math.abs(estimate.annual) / 100)}</dd></div>
+          <div><dt>{t.difference}</dt><dd data-difference>{estimate.difference === null ? t.noBaseline : percent.format(estimate.difference)}</dd></div>
+          <div class="price-annual"><dt data-annual-label>{outcome[1]}</dt><dd data-annual>{money.format(Math.abs(estimate.annual) / 100)}</dd></div>
         </dl>
+        <p class="visually-hidden" data-price-announcement role="status"></p>
       </form>
     </div>
   </div>
 </section>
 <script>
-  import { compareCosts } from '../lib/pricing';
+  import { compareCosts, comparisonShares, priceControls } from '../lib/pricing';
 
   const calculator = document.querySelector<HTMLFormElement>('[data-calculator]');
   if (calculator) {
-    const fields = calculator.querySelector('fieldset')!;
-    const employees = calculator.querySelector<HTMLInputElement>('[name=employees]')!;
-    const subscriptions = calculator.querySelector<HTMLInputElement>('[name=subscriptions]')!;
-    const consumption = calculator.querySelector<HTMLInputElement>('[name=consumption]')!;
+    const fieldset = calculator.querySelector<HTMLFieldSetElement>('[data-price-controls]')!;
     const invalid = calculator.querySelector<HTMLElement>('[data-invalid]')!;
     const results = calculator.querySelector<HTMLElement>('.price-results')!;
+    const announcement = calculator.querySelector<HTMLElement>('[data-price-announcement]')!;
     const fee = Number(calculator.dataset.fee);
     const money = new Intl.NumberFormat(calculator.dataset.locale, { style: 'currency', currency: 'EUR' });
+    const integer = new Intl.NumberFormat(calculator.dataset.locale);
+    const percent = new Intl.NumberFormat(calculator.dataset.locale, { style: 'percent', maximumFractionDigits: 2 });
     const savings = JSON.parse(calculator.dataset.savings!);
     const extra = JSON.parse(calculator.dataset.extra!);
     const equal = JSON.parse(calculator.dataset.equal!);
-    const set = (key: string, value: string) => {
-      calculator.querySelector<HTMLElement>(`[data-${key}]`)!.textContent = value;
-    };
+    const controls = priceControls.map(({ key, min, max }) => ({
+      key, min, max,
+      slider: calculator.querySelector<HTMLInputElement>(`[name=${key}]`)!,
+      precise: calculator.querySelector<HTMLInputElement>(`[data-precise=${key}]`)!,
+      display: calculator.querySelector<HTMLElement>(`[data-current=${key}]`)!,
+      rangeMax: calculator.querySelector<HTMLElement>(`[data-range-max=${key}]`)!,
+    }));
+    const resultFields = Object.fromEntries(
+      ['existing','resolty','monthly','monthly-label','annual','annual-label','difference','existing-bar','resolty-bar']
+        .map((key) => [key, calculator.querySelector<HTMLElement>(`[data-${key}]`)!]),
+    );
 
-    fields.disabled = false;
+    fieldset.disabled = false;
     calculator.addEventListener('submit', (event) => event.preventDefault());
+    for (const { key, min, max, slider, precise, display, rangeMax } of controls) {
+      const format = key === 'employees' ? integer : money;
+      const sync = (value: number, limit: number) => {
+        slider.max = String(limit);
+        slider.valueAsNumber = value;
+        slider.setAttribute('aria-valuetext', format.format(value));
+        slider.style.setProperty('--price-progress', `${(value - min) / (limit - min) * 100}%`);
+        display.textContent = format.format(value);
+        rangeMax.textContent = format.format(limit);
+      };
+      slider.addEventListener('input', () => {
+        precise.value = slider.value;
+        sync(slider.valueAsNumber, Number(slider.max));
+      });
+      precise.addEventListener('input', () => {
+        if (precise.validity.valid) sync(precise.valueAsNumber, Math.max(max, precise.valueAsNumber));
+      });
+    }
     calculator.addEventListener('input', () => {
-      const valid = calculator.checkValidity();
+      const valid = controls.every(({ precise }) => precise.validity.valid);
       invalid.hidden = valid;
       results.hidden = !valid;
       if (!valid) return;
 
-      const estimate = compareCosts(employees.valueAsNumber, subscriptions.valueAsNumber, consumption.valueAsNumber, fee);
+      const [employees, subscriptions, consumption] = controls.map(({ precise }) => precise.valueAsNumber);
+      const estimate = compareCosts(employees, subscriptions, consumption, fee);
       const outcome = estimate.monthly > 0 ? savings : estimate.monthly < 0 ? extra : equal;
-      set('existing', money.format(estimate.existing / 100));
-      set('resolty', money.format(estimate.resolty / 100));
-      set('monthly-label', outcome[0]);
-      set('annual-label', outcome[1]);
-      set('monthly', money.format(Math.abs(estimate.monthly) / 100));
-      set('annual', money.format(Math.abs(estimate.annual) / 100));
+      const [existingShare, resoltyShare] = comparisonShares(estimate.existing, estimate.resolty);
+      resultFields.existing.textContent = money.format(estimate.existing / 100);
+      resultFields.resolty.textContent = money.format(estimate.resolty / 100);
+      resultFields['monthly-label'].textContent = outcome[0];
+      resultFields['annual-label'].textContent = outcome[1];
+      resultFields.monthly.textContent = money.format(Math.abs(estimate.monthly) / 100);
+      resultFields.annual.textContent = money.format(Math.abs(estimate.annual) / 100);
+      resultFields.difference.textContent = estimate.difference === null ? calculator.dataset.noBaseline! : percent.format(estimate.difference);
+      resultFields['existing-bar'].style.setProperty('--price-share', `${existingShare}%`);
+      resultFields['resolty-bar'].style.setProperty('--price-share', `${resoltyShare}%`);
+    });
+    calculator.addEventListener('change', () => {
+      announcement.textContent = results.hidden ? '' : `${resultFields['annual-label'].textContent} ${resultFields.annual.textContent}`;
     });
   }
 </script>

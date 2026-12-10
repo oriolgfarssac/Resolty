@@ -99,16 +99,25 @@ const providers = [
   });
 
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const updateMotionState = () => document.documentElement.toggleAttribute('data-motion-paused', document.hidden);
+    updateMotionState();
+    document.addEventListener('visibilitychange', updateMotionState);
+
     const observer = new IntersectionObserver((entries) => {
       for (const { intersectionRatio, target } of entries) {
-        if (intersectionRatio < .2) continue;
+        if (intersectionRatio < .14) continue;
         const bounds = target.getBoundingClientRect();
-        if (bounds.bottom <= 0 || bounds.top >= window.innerHeight - 56) continue;
+        if (bounds.bottom <= 0 || bounds.top >= window.innerHeight - 24) continue;
         target.classList.add('scroll-revealed');
         observer.unobserve(target);
       }
-    }, { rootMargin: '0px 0px -56px 0px', threshold: .2 });
+    }, { rootMargin: '0px 0px -24px 0px', threshold: .14 });
 
     document.querySelectorAll('[data-scroll-reveal]').forEach((element) => observer.observe(element));
+    window.addEventListener('pagehide', (event) => {
+      if (event.persisted) return;
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', updateMotionState);
+    });
   }
 </script>

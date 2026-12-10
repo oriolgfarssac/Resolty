@@ -1,20 +1,56 @@
 ---
+import Icon from './Icon.astro';
 import { copy, type Locale } from '../lib/i18n';
+
 const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang];
+const { routing } = t.steps;
+const models = [
+  { icon: 'anthropic', name: 'Claude' },
+  { icon: 'google', name: 'Gemini' },
+  { icon: 'openai', name: 'GPT' },
+];
 ---
 <section class="workflow section" id="how-it-works" aria-labelledby="steps-title">
   <div class="wrap">
     <div class="section-heading">
       <p class="eyebrow">{t.nav[1]}</p>
       <h2 id="steps-title" data-scroll-reveal>{t.steps.title}</h2>
+      <p class="section-copy">{routing.intro}</p>
+    </div>
+    <div class="routing-grid">
+      {t.steps.modes.map(([mode, description], i) => (
+        <article class="routing-flow" data-scroll-reveal aria-labelledby={'routing-mode-' + i}>
+          <div class="routing-heading">
+            <h3 id={'routing-mode-' + i}><Icon name={i === 0 ? 'bolt' : 'target'} />{mode}</h3>
+            <p>{description}</p>
+          </div>
+          <ol class="routing-track">
+            <li><div><span class="routing-label">{routing.request}</span><p>{routing.prompt}</p></div></li>
+            <li><div><span class="routing-label">{routing.action[i]}</span><p>{routing.detail[i]}</p></div></li>
+            <li>
+              <div>
+                <span class="routing-label">{routing.models}</span>
+                <ul class="routing-models">
+                  {models.map(({ icon, name }, index) => (
+                    <li class:list={{ 'routing-picked': i === index }}>
+                      <img src={`/providers/${icon}.svg`} loading="lazy" width="17" height="17" alt="" />
+                      <span>{name}</span>
+                      {i === index && <><Icon name="check" /><span class="visually-hidden"> {routing.selected}</span></>}
+                    </li>
+                  ))}
+                </ul>
+                <p class="routing-reason">{routing.reason[i]}</p>
+              </div>
+            </li>
+            <li><div><span class="routing-label">{routing.response}</span><p>{routing.reply[i]}</p></div></li>
+          </ol>
+        </article>
+      ))}
     </div>
     <ol class="steps">{t.steps.items.map(([title, body], i) => <li data-scroll-reveal>
       <span class="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
       <h3>{title}</h3><p>{body}</p>
-      {i === 0 && <dl class="routing-modes">
-        {t.steps.modes.map(([mode, description]) => <div><dt>{mode}</dt><dd>{description}</dd></div>)}
-      </dl>}
     </li>)}</ol>
   </div>
 </section>

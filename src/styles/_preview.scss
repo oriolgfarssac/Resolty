@@ -31,6 +31,8 @@
 .model-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 5px; font-size: .75rem; }
 .model-meta img, .model-spend img, .provider-list img { filter: grayscale(1) brightness(0) invert(1); }
 .model-meta span { color: var(--muted-foreground); }
+.model-meta .demo-mode { border: 1px solid var(--input); border-radius: 5px; padding: 0 5px; }
+.model-meta .demo-mode-auto { color: var(--primary); background: var(--accent); border-color: transparent; }
 .model-meta .demo-cost { margin-left: auto; color: var(--foreground); font-variant-numeric: tabular-nums; }
 .pane-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .pane-title span { color: var(--muted-foreground); font-size: .78rem; }
