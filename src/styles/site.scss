@@ -72,8 +72,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 .reassurance { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 5px 17px; color: var(--muted-foreground); font-size: .76rem; }
 .reassurance li { display: flex; align-items: center; gap: 5px; }
 .reassurance svg { width: 13px; height: 13px; color: var(--primary); }
-.hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.24; background-image: radial-gradient(circle, var(--border) 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 41%, transparent 76%); container-type: inline-size; }
+.hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.24; pointer-events: none; user-select: none; -webkit-user-select: none; background-image: radial-gradient(circle, var(--border) 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 41%, transparent 76%); container-type: inline-size; }
 .hero-art pre { position: absolute; margin: 0; color: var(--primary); font: 600 2.9cqi/.93 ui-monospace, Consolas, monospace; letter-spacing: -.02em; text-shadow: 0 0 15px var(--ring); }
+.hero-art pre::before { content: var(--hero-glyphs); }
+@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-art pre {
+    translate: var(--hero-x, 0px) var(--hero-y, 0px);
+    transition: translate .32s cubic-bezier(.2, .7, .3, 1);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   html.smooth-anchors { scroll-behavior: smooth; }
   .hero-art .scroll-revealed { animation: mark-in .85s ease-out both; }

@@ -19,6 +19,7 @@ const art = Array.from({ length: 25 }, (_, row) => Array.from({ length: 55 }, (_
   const shade = Math.round(texture * 7 + (v > -.43 ? 2 : 0));
   return shades[Math.max(0, Math.min(shades.length - 1, shade))];
 }).join('')).join('\n');
+const glyphs = `"${art.replaceAll('\n', '\\A ')}"`;
 ---
 <section class="wrap hero" aria-labelledby="headline">
   <div class="hero-copy">
@@ -31,5 +32,46 @@ const art = Array.from({ length: 25 }, (_, row) => Array.from({ length: 55 }, (_
     </div>
     <ul class="reassurance">{t.reassurance.map((item) => <li><Icon name="check" />{item}</li>)}</ul>
   </div>
-  <div class="hero-art" aria-hidden="true"><pre data-scroll-reveal="hero">{art}</pre></div>
+  <div class="hero-art" aria-hidden="true" inert style={`--hero-glyphs:${glyphs}`}>
+    <pre data-scroll-reveal="hero"></pre>
+  </div>
 </section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const mark = hero?.querySelector<HTMLElement>('.hero-art');
+  const motion = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  if (hero && mark) {
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      mark.style.removeProperty('--hero-x');
+      mark.style.removeProperty('--hero-y');
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+      if (!motion.matches || event.pointerType !== 'mouse') return;
+
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (frame) return;
+
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const bounds = hero.getBoundingClientRect();
+        const x = (pointerX - bounds.left) / bounds.width - .5;
+        const y = (pointerY - bounds.top) / bounds.height - .5;
+        mark.style.setProperty('--hero-x', `${x * 32}px`);
+        mark.style.setProperty('--hero-y', `${y * 22}px`);
+      });
+    }, { passive: true });
+
+    hero.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    motion.addEventListener('change', reset);
+  }
+</script>
