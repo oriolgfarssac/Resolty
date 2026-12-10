@@ -36,7 +36,7 @@ export default {
   },
   providers: {
     title: "Models diferents. Un sol espai.",
-    body: "Tria entre famílies de models com GPT, Claude i Gemini, o fes servir Auto per trobar una opció adequada. Els models i les eines disponibles depenen de la configuració de l’espai i de la tasca.",
+    body: "Tria un model o fes servir Auto per trobar-ne un d’adequat per a la teva tasca. Els models i les eines disponibles depenen de la configuració de l’espai i de la tasca.",
   },
   steps: {
     title: "De la petició al resultat en tres passos.",

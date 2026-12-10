@@ -36,7 +36,7 @@ export default {
   },
   providers: {
     title: "Distintos modelos. Un mismo espacio.",
-    body: "Elige entre familias de modelos como GPT, Claude y Gemini, o usa Auto para encontrar una opción adecuada. Los modelos y las herramientas disponibles dependen de la configuración del espacio y de la tarea.",
+    body: "Elige un modelo o usa Auto para encontrar el más adecuado para tu tarea. Los modelos y las herramientas disponibles dependen de la configuración del espacio y de la tarea.",
   },
   steps: {
     title: "De la petición al resultado en tres pasos.",

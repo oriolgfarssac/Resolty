@@ -36,7 +36,7 @@ export default {
   },
   providers: {
     title: "Different models. One workspace.",
-    body: "Choose from model families such as GPT, Claude, and Gemini, or let Auto pick a suitable option. Available models and tools depend on your workspace settings and the task.",
+    body: "Choose a model yourself or let Auto pick a suitable option. Available models and tools depend on your workspace settings and the task.",
   },
   steps: {
     title: "From request to result in three steps.",
