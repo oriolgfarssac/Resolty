@@ -17,7 +17,7 @@ Open the localhost URL printed by Astro. The site renders without Supabase. In t
 
 ## Pricing calculator
 
-The estimate compares the team's current subscriptions with one monthly purchase of the estimated usage credits, before tax. Annual totals assume the same monthly usage for 12 months. The calculator uses the App's documented starting recharge fee (15%) and matches its cent rounding for a single recharge. Set `RECHARGE_FEE_BPS` to the current approved production value if it differs and rebuild before deploying. Billing and checkout show the applicable fee and total.
+The estimate compares the team's current subscriptions with one monthly purchase of the estimated usage credits, before tax. Annual totals assume the same monthly usage for 12 months. The default 15% fee is deducted from the amount paid, so a €5 top-up adds €4.25 in usable credits before tax. The calculator finds the smallest top-up that covers the estimated credits after cent rounding. Set `RECHARGE_FEE_BPS` at build time if the approved rate changes.
 
 ## Connect Supabase
 

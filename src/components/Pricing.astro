@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { copy, type Locale } from '../lib/i18n';
-import { compareCosts, pricingDefaults } from '../lib/pricing';
+import { compareCosts, pricingDefaults, usableCredits } from '../lib/pricing';
 
 const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang].pricing;
@@ -10,10 +10,12 @@ const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR'
 const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 });
 // The App's billing migration and documented starting rate use 1500 basis points.
 const configuredFee = process.env.RECHARGE_FEE_BPS;
-const feeBps = configuredFee && /^\d{1,5}$/.test(configuredFee) && Number(configuredFee) <= 10000
+const feeBps = configuredFee && /^\d{1,5}$/.test(configuredFee) && Number(configuredFee) < 10000
   ? Number(configuredFee)
   : 1500;
 const rate = percent.format(feeBps / 10000);
+const exampleTopupCents = 500;
+const exampleCredits = money.format(usableCredits(exampleTopupCents, feeBps) / 100);
 const { employees, subscriptions, consumption } = pricingDefaults;
 const estimate = compareCosts(employees, subscriptions, consumption, feeBps);
 const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extra : t.equal;
@@ -28,7 +30,7 @@ const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extr
     </div>
     <div class="calculator">
       <h3>{t.calculator}</h3>
-      <p id="pricing-assumptions">{t.assumptions.replace('{fee}', rate)}</p>
+      <p id="pricing-assumptions">{t.assumptions.replace('{fee}', rate).replace('{topup}', money.format(exampleTopupCents / 100)).replace('{credits}', exampleCredits)}</p>
       <form data-calculator data-fee={feeBps} data-locale={locale} data-savings={JSON.stringify(t.savings)}
         data-extra={JSON.stringify(t.extra)} data-equal={JSON.stringify(t.equal)} aria-describedby="pricing-assumptions">
         <fieldset disabled>
