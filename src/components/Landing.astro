@@ -92,6 +92,8 @@ const providers = [
   <Footer {lang} />
 </Layout>
 <script>
+  import '../scripts/smooth-wheel';
+
   document.addEventListener('click', (event) => {
     if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
       document.documentElement.classList.add('smooth-anchors');
