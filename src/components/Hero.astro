@@ -7,19 +7,29 @@ const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang];
 
 // Sample the two faces of Resolty's diamond mark on a character grid.
+const columns = 55;
+const rows = 25;
 const shades = '·:;+*x#%@';
-const art = Array.from({ length: 25 }, (_, row) => Array.from({ length: 55 }, (_, column) => {
+const glyphs = Array.from({ length: columns * rows }, (_, index) => {
+  const row = Math.floor(index / columns);
+  const column = index % columns;
   const x = (column - 27) / 25;
   const y = (row - 12) / 11;
   const u = x + y;
   const v = x - y;
   const inside = Math.abs(u) < .99 && Math.abs(v) < .99;
-  if (!inside || (v < -.43 && v > -.61)) return (row + column) % 4 === 0 ? '·' : ' ';
-  const texture = .3 + (1 - y) * .19 + Math.sin(column * 1.15 + row * .68) * .17;
-  const shade = Math.round(texture * 7 + (v > -.43 ? 2 : 0));
-  return shades[Math.max(0, Math.min(shades.length - 1, shade))];
-}).join('')).join('\n');
-const glyphs = `"${art.replaceAll('\n', '\\A ')}"`;
+  let glyph = '';
+
+  if (!inside || (v < -.43 && v > -.61)) {
+    if ((row + column) % 4 === 0) glyph = '·';
+  } else {
+    const texture = .3 + (1 - y) * .19 + Math.sin(column * 1.15 + row * .68) * .17;
+    const shade = Math.round(texture * 7 + (v > -.43 ? 2 : 0));
+    glyph = shades[Math.max(0, Math.min(shades.length - 1, shade))];
+  }
+
+  return { glyph, index, row, column };
+}).filter(({ glyph }) => glyph);
 ---
 <section class="wrap hero" aria-labelledby="headline">
   <div class="hero-copy">
@@ -32,16 +42,27 @@ const glyphs = `"${art.replaceAll('\n', '\\A ')}"`;
     </div>
     <ul class="reassurance">{t.reassurance.map((item) => <li><Icon name="check" />{item}</li>)}</ul>
   </div>
-  <div class="hero-art" aria-hidden="true" inert style={`--hero-glyphs:${glyphs}`}>
-    <pre data-scroll-reveal="hero"></pre>
+  <div class="hero-art" aria-hidden="true" inert>
+    <div class="hero-glyph-grid" data-scroll-reveal="hero" style={`--ascii-columns:${columns};--ascii-rows:${rows}`}>
+      {glyphs.map(({ glyph, index, row, column }) => (
+        <span data-glyph={glyph} data-cell={index} style={`grid-area:${row + 1}/${column + 1}`}></span>
+      ))}
+    </div>
   </div>
 </section>
 <script>
   const hero = document.querySelector<HTMLElement>('.hero');
-  const mark = hero?.querySelector<HTMLElement>('.hero-art');
+  const grid = hero?.querySelector<HTMLElement>('.hero-glyph-grid');
   const motion = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
 
-  if (hero && mark) {
+  if (hero && grid) {
+    const columns = Number(grid.style.getPropertyValue('--ascii-columns'));
+    const rows = Number(grid.style.getPropertyValue('--ascii-rows'));
+    const radius = 2.8;
+    const cells = new Map(
+      Array.from(grid.querySelectorAll<HTMLElement>('[data-cell]'), (cell) => [Number(cell.dataset.cell), cell]),
+    );
+    let affected = new Set<HTMLElement>();
     let frame = 0;
     let pointerX = 0;
     let pointerY = 0;
@@ -49,8 +70,8 @@ const glyphs = `"${art.replaceAll('\n', '\\A ')}"`;
     const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      mark.style.removeProperty('--hero-x');
-      mark.style.removeProperty('--hero-y');
+      for (const cell of affected) cell.style.removeProperty('--glyph-transform');
+      affected.clear();
     };
 
     hero.addEventListener('pointermove', (event) => {
@@ -62,11 +83,36 @@ const glyphs = `"${art.replaceAll('\n', '\\A ')}"`;
 
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const bounds = hero.getBoundingClientRect();
-        const x = (pointerX - bounds.left) / bounds.width - .5;
-        const y = (pointerY - bounds.top) / bounds.height - .5;
-        mark.style.setProperty('--hero-x', `${x * 32}px`);
-        mark.style.setProperty('--hero-y', `${y * 22}px`);
+        const bounds = grid.getBoundingClientRect();
+        if (pointerX < bounds.left || pointerX >= bounds.right || pointerY < bounds.top || pointerY >= bounds.bottom) {
+          reset();
+          return;
+        }
+
+        const x = (pointerX - bounds.left) / bounds.width * columns - .5;
+        const y = (pointerY - bounds.top) / bounds.height * rows - .5;
+        const next = new Set<HTMLElement>();
+
+        for (let row = Math.max(0, Math.ceil(y - radius)); row <= Math.min(rows - 1, y + radius); row++) {
+          for (let column = Math.max(0, Math.ceil(x - radius)); column <= Math.min(columns - 1, x + radius); column++) {
+            const cell = cells.get(row * columns + column);
+            if (!cell) continue;
+
+            const dx = column - x;
+            const dy = row - y;
+            const strength = 1 - Math.hypot(dx, dy) / radius;
+            if (strength <= 0) continue;
+
+            cell.style.setProperty('--glyph-transform',
+              `translate(${dx * strength * .7}ch,${dy * strength * .7}em) rotate(${(dx - dy) * strength * 24}deg) scale(${1 + strength * .4})`);
+            next.add(cell);
+          }
+        }
+
+        for (const cell of affected) {
+          if (!next.has(cell)) cell.style.removeProperty('--glyph-transform');
+        }
+        affected = next;
       });
     }, { passive: true });
 
