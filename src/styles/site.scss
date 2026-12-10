@@ -25,7 +25,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 114px; }
+html { scroll-padding-top: 114px; }
 body { margin: 0; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
@@ -75,10 +75,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.24; background-image: radial-gradient(circle, var(--border) 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 41%, transparent 76%); container-type: inline-size; }
 .hero-art pre { position: absolute; margin: 0; color: var(--primary); font: 600 2.9cqi/.93 ui-monospace, Consolas, monospace; letter-spacing: -.02em; text-shadow: 0 0 15px var(--ring); }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-art pre { animation: mark-in .85s ease-out both; }
+  html.smooth-anchors { scroll-behavior: smooth; }
+  .hero-art .scroll-revealed { animation: mark-in .85s ease-out both; }
   @keyframes mark-in { from { opacity: .4; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
   .scroll-revealed { animation: scroll-in .44s ease-out; }
-  @keyframes scroll-in { from { opacity: .65; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  :is(.steps, .chat-thread) > :nth-child(2).scroll-revealed,
+  .artifact-list > :nth-child(2) .scroll-revealed { animation-delay: 55ms; }
+  .steps > :nth-child(3).scroll-revealed,
+  .artifact-list > :nth-child(3) .scroll-revealed { animation-delay: 105ms; }
+  @keyframes scroll-in { from { opacity: .77; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

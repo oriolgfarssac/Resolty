@@ -9,9 +9,12 @@ const t = copy[lang];
       <p class="eyebrow">{t.nav[1]}</p>
       <h2 id="steps-title" data-scroll-reveal>{t.steps.title}</h2>
     </div>
-    <ol class="steps">{t.steps.items.map(([title, body], i) => <li>
+    <ol class="steps">{t.steps.items.map(([title, body], i) => <li data-scroll-reveal>
       <span class="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
       <h3>{title}</h3><p>{body}</p>
+      {i === 0 && <dl class="routing-modes">
+        {t.steps.modes.map(([mode, description]) => <div><dt>{mode}</dt><dd>{description}</dd></div>)}
+      </dl>}
     </li>)}</ol>
   </div>
 </section>

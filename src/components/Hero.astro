@@ -31,5 +31,5 @@ const art = Array.from({ length: 25 }, (_, row) => Array.from({ length: 55 }, (_
     </div>
     <ul class="reassurance">{t.reassurance.map((item) => <li><Icon name="check" />{item}</li>)}</ul>
   </div>
-  <div class="hero-art" aria-hidden="true"><pre>{art}</pre></div>
+  <div class="hero-art" aria-hidden="true"><pre data-scroll-reveal="hero">{art}</pre></div>
 </section>

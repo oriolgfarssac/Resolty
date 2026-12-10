@@ -27,6 +27,7 @@
 .chat-prompt { width: fit-content; max-width: 88%; margin-left: auto; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--muted); padding: 8px 11px; font-size: .85rem; }
 .chat-answer { padding-block: 8px 2px; }
 .chat-answer p { font-size: .85rem; color: var(--muted-foreground); max-width: 74ch; }
+.chat-answer .demo-reason { font-size: .75rem; margin-bottom: 4px; }
 .model-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 5px; font-size: .75rem; }
 .model-meta img, .model-spend img, .provider-list img { filter: grayscale(1) brightness(0) invert(1); }
 .model-meta span { color: var(--muted-foreground); }

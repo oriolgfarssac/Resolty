@@ -39,6 +39,7 @@ const providers = [
         {providers.map(({ icon, name }) => (
           <li><img src={`/providers/${icon}.svg`} loading="lazy" width="25" height="25" alt="" />{name}</li>
         ))}
+        <li class="provider-more">{t.providers.more}</li>
       </ul>
     </section>
     <HowItWorks {lang} />
@@ -91,14 +92,22 @@ const providers = [
   <Footer {lang} />
 </Layout>
 <script>
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+      document.documentElement.classList.add('smooth-anchors');
+    }
+  });
+
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const observer = new IntersectionObserver((entries) => {
-      for (const { isIntersecting, target } of entries) {
-        if (!isIntersecting) continue;
+      for (const { intersectionRatio, target } of entries) {
+        if (intersectionRatio < .2) continue;
+        const bounds = target.getBoundingClientRect();
+        if (bounds.bottom <= 0 || bounds.top >= window.innerHeight - 56) continue;
         target.classList.add('scroll-revealed');
         observer.unobserve(target);
       }
-    }, { rootMargin: '0px 0px -24px 0px', threshold: .12 });
+    }, { rootMargin: '0px 0px -56px 0px', threshold: .2 });
 
     document.querySelectorAll('[data-scroll-reveal]').forEach((element) => observer.observe(element));
   }

@@ -44,7 +44,7 @@ const modelUsage = [
         <h3>{d.conversation}</h3>
         <ol class="chat-thread">
           {models.map(({ icon, name, cost }, i) => (
-            <li>
+            <li data-scroll-reveal>
               <p class="chat-prompt">{d.prompts[i]}</p>
               <div class="chat-answer">
                 <div class="model-meta">
@@ -52,6 +52,7 @@ const modelUsage = [
                   <strong>{name}</strong><span>{d.selections[i]}</span>
                   <span class="demo-cost">{d.responseCost} {euros(cost, 4)}</span>
                 </div>
+                {i === 0 && <p class="demo-reason">{d.autoReason}</p>}
                 <p>{d.replies[i]}</p>
               </div>
             </li>
