@@ -19,6 +19,8 @@ Open the localhost URL printed by Astro. The site renders without Supabase. In t
 
 The estimate compares the team's current subscriptions with one monthly purchase of the estimated usage credits, before tax. Annual totals assume the same monthly usage for 12 months. The default 15% fee is deducted from the amount paid, so a €5 top-up adds €4.25 in usable credits before tax. The calculator finds the smallest top-up that covers the estimated credits after cent rounding. Set `RECHARGE_FEE_BPS` at build time if the approved rate changes.
 
+The calculator starts with five employees, €8 estimated usage per employee, and €22.98 per employee for subscriptions. The subscription default converts the $25 monthly ChatGPT Business Standard price at the December 9, 2026 ECB rate of 1.088 USD per EUR. [OpenAI pricing](https://openai.com/business/pricing/) · [ECB exchange rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html)
+
 ## Connect Supabase
 
 1. Create a Supabase project and apply [supabase/schema.sql](supabase/schema.sql) in its SQL editor. This creates the private waitlist tables, rate buckets, analytics counters, and two service-role-only RPCs.

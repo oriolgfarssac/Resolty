@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { copy, type Locale } from '../lib/i18n';
-import { compareCosts, pricingDefaults, subscriptionExample, usableCredits } from '../lib/pricing';
+import { compareCosts, pricingDefaults } from '../lib/pricing';
 
 const { lang } = Astro.props as { lang: Locale };
 const t = copy[lang].pricing;
@@ -14,12 +14,6 @@ const feeBps = configuredFee && /^\d{1,5}$/.test(configuredFee) && Number(config
   ? Number(configuredFee)
   : 1500;
 const rate = percent.format(feeBps / 10000);
-const usd = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const exchangeDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
-  .format(new Date(subscriptionExample.exchangeDate));
-const pricingSource = lang === 'es' ? 'https://openai.com/es-ES/business/pricing/' : 'https://openai.com/business/pricing/';
-const exampleTopupCents = 500;
-const exampleCredits = money.format(usableCredits(exampleTopupCents, feeBps) / 100);
 const { employees, subscriptions, consumption } = pricingDefaults;
 const estimate = compareCosts(employees, subscriptions, consumption, feeBps);
 const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extra : t.equal;
@@ -34,14 +28,9 @@ const outcome = estimate.monthly > 0 ? t.savings : estimate.monthly < 0 ? t.extr
     </div>
     <div class="calculator">
       <h3>{t.calculator}</h3>
-      <p id="pricing-example">
-        {t.example.replace('{usd}', usd.format(subscriptionExample.monthlyUsd)).replace('{eur}', money.format(subscriptions)).replace('{date}', exchangeDate)}
-        <a href={pricingSource}>{t.priceSource}</a> ·
-        <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html">{t.exchangeSource}</a>
-      </p>
-      <p id="pricing-assumptions">{t.assumptions.replace('{fee}', rate).replace('{topup}', money.format(exampleTopupCents / 100)).replace('{credits}', exampleCredits)}</p>
+      <p id="pricing-assumptions">{t.assumptions.replace('{fee}', rate)}</p>
       <form data-calculator data-fee={feeBps} data-locale={locale} data-savings={JSON.stringify(t.savings)}
-        data-extra={JSON.stringify(t.extra)} data-equal={JSON.stringify(t.equal)} aria-describedby="pricing-example pricing-assumptions">
+        data-extra={JSON.stringify(t.extra)} data-equal={JSON.stringify(t.equal)} aria-describedby="pricing-assumptions">
         <fieldset disabled>
           <legend class="visually-hidden">{t.inputs}</legend>
           <label for="price-employees">{t.employees}</label>

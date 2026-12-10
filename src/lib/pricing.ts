@@ -1,18 +1,5 @@
-export const subscriptionExample = {
-  monthlyUsd: 25,
-  usdPerEuro: 1.088,
-  exchangeDate: '2026-12-09',
-};
-
-export const pricingDefaults = {
-  employees: 5,
-  subscriptions: Math.round(subscriptionExample.monthlyUsd * 100 / subscriptionExample.usdPerEuro) / 100,
-  consumption: 8,
-};
-
-export function usableCredits(topupCents: number, feeBps: number) {
-  return topupCents - Math.floor((topupCents * feeBps + 5000) / 10000);
-}
+// ChatGPT Business Standard at $25 per month, converted at 1.088 USD per EUR.
+export const pricingDefaults = { employees: 5, subscriptions: 22.98, consumption: 8 };
 
 export function compareCosts(employees: number, subscriptions: number, consumption: number, feeBps: number) {
   const existing = employees * Math.round(subscriptions * 100);

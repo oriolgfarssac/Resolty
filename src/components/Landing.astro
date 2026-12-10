@@ -48,7 +48,7 @@ const providers = [
       <ul class="artifact-list">
         {t.work.documents.map(([type, name, description], i) => (
           <li>
-            <div class:list={['artifact-preview', `artifact-${i}`]} aria-hidden="true">
+            <div class:list={['artifact-preview', `artifact-${i}`]} aria-hidden="true" data-scroll-reveal>
               {i === 0 && <div class="artifact-slide"><strong>{name}</strong><i></i><i></i><i></i></div>}
               {i === 1 && <div class="artifact-report"><strong>{name}</strong><i></i><i></i><i></i><i></i></div>}
               {i === 2 && <div class="artifact-sheet"><strong>{name}</strong><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div>}
@@ -66,7 +66,7 @@ const providers = [
       <div class="wrap split">
         <div>
           <p class="eyebrow">{t.security.label}</p>
-          <h2 id="security-title">{t.security.title}</h2>
+          <h2 id="security-title" data-scroll-reveal>{t.security.title}</h2>
           <p class="section-copy">{t.security.body}</p>
         </div>
         <ul class="security-list">
@@ -77,7 +77,7 @@ const providers = [
     <FAQ {lang} />
     <section class="section closing" aria-labelledby="closing-title">
       <div class="wrap">
-        <h2 id="closing-title">{t.closing.title}</h2>
+        <h2 id="closing-title" data-scroll-reveal>{t.closing.title}</h2>
         <p>{t.closing.body}</p>
         <a class="button" data-cta href={registrationUrl}>{t.cta}<Icon name="arrow" /></a>
       </div>
@@ -86,3 +86,16 @@ const providers = [
   </main>
   <Footer {lang} />
 </Layout>
+<script>
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('scroll-revealed');
+        observer.unobserve(target);
+      }
+    }, { rootMargin: '0px 0px -24px 0px', threshold: .12 });
+
+    document.querySelectorAll('[data-scroll-reveal]').forEach((element) => observer.observe(element));
+  }
+</script>

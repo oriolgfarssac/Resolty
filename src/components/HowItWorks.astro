@@ -7,7 +7,7 @@ const t = copy[lang];
   <div class="wrap">
     <div class="section-heading">
       <p class="eyebrow">{t.nav[1]}</p>
-      <h2 id="steps-title">{t.steps.title}</h2>
+      <h2 id="steps-title" data-scroll-reveal>{t.steps.title}</h2>
     </div>
     <ol class="steps">{t.steps.items.map(([title, body], i) => <li>
       <span class="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
