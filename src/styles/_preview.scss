@@ -40,7 +40,7 @@
 .demo-pane h4 { margin: 0 0 5px; font-size: .84rem; }
 .model-spend li { display: grid; grid-template-columns: 18px 3.8rem minmax(0, 1fr) max-content; align-items: center; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--border); font-size: .83rem; }
 .model-bar { display: block; height: 5px; margin-right: 10px; background: var(--accent); border-radius: 4px; }
-.model-bar i { display: block; height: 100%; border-radius: inherit; background: #b7b1e6; }
+.model-bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 .demo-permissions { margin: 0; }
 .demo-permissions div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-block: 9px; border-top: 1px solid var(--border); font-size: .84rem; }
 .demo-permissions dt { color: var(--muted-foreground); }

@@ -3,19 +3,19 @@
 
 :root {
   color-scheme: dark;
-  --background: #101012;
-  --foreground: #f5f4f3;
-  --card: #171719;
-  --sidebar: #131315;
-  --muted: #202023;
-  --muted-foreground: #adadb5;
-  --accent: #26262b;
-  --primary: #f5f4f3;
-  --primary-foreground: #141416;
-  --border: #2e2e33;
-  --input: #45454d;
-  --ring: #b7b1fd;
-  --destructive: #fda4af;
+  --background: #111117;
+  --foreground: #f3f2fa;
+  --card: #1c1c26;
+  --sidebar: #191922;
+  --muted: #242430;
+  --muted-foreground: #a7a7ba;
+  --accent: #282a41;
+  --primary: #b3b7ff;
+  --primary-foreground: #1c2053;
+  --border: #30313e;
+  --input: #3c3e4f;
+  --ring: #9299ec;
+  --destructive: oklch(0.704 0.191 22.216);
   --radius-control: 7px;
   --radius-panel: 12px;
   font: 16px/1.6 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
@@ -56,24 +56,24 @@ ul { margin: 0; padding: 0; list-style: none; }
 .languages a:hover, .languages [aria-current] { background: var(--accent); color: var(--primary); }
 .button, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 10px 15px; border: 1px solid transparent; border-radius: var(--radius-control); text-decoration: none; font-weight: 640; font-size: .875rem; line-height: 1.25; transition: background .2s ease, border-color .2s ease; }
 .button { color: var(--primary-foreground); background: var(--primary); }
-.button:hover { background: #dddbe1; }
+.button:hover { background: color-mix(in srgb, var(--primary) 80%, var(--foreground)); }
 .button:disabled { opacity: .75; cursor: progress; }
 .button svg, .secondary svg { flex: none; width: 15px; height: 15px; }
 .nav-cta { min-height: 36px; font-size: .78rem; white-space: nowrap; }
 .secondary { color: var(--foreground); border-color: var(--input); }
 .secondary svg { color: var(--muted-foreground); }
-.secondary:hover { background: var(--muted); border-color: #676770; }
+.secondary:hover { background: var(--muted); border-color: var(--ring); }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: clamp(20px, 4vw, 64px); padding-block: clamp(68px, 8vw, 122px) clamp(58px, 6vw, 92px); }
 .hero h1 { font-size: clamp(3.1rem, 6.3vw, 6rem); letter-spacing: -.085em; line-height: .99; text-wrap: balance; }
-.hero h1 span { display: block; color: #b4b1bf; }
+.hero h1 span { display: block; color: var(--primary); }
 .intro { margin-top: 24px; color: var(--muted-foreground); font-size: clamp(1rem, 1.65vw, 1.2rem); max-width: 46ch; text-wrap: pretty; }
 .hero-actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .reassurance { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 5px 17px; color: var(--muted-foreground); font-size: .76rem; }
 .reassurance li { display: flex; align-items: center; gap: 5px; }
-.reassurance svg { width: 13px; height: 13px; color: #c1bbf0; }
-.hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.24; background-image: radial-gradient(circle, #34343b 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 41%, transparent 76%); container-type: inline-size; }
-.hero-art pre { position: absolute; margin: 0; color: #c6c1ec; font: 600 2.9cqi/.93 ui-monospace, Consolas, monospace; letter-spacing: -.02em; text-shadow: 0 0 15px #666095; }
+.reassurance svg { width: 13px; height: 13px; color: var(--primary); }
+.hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.24; background-image: radial-gradient(circle, var(--border) 1px, transparent 1px); background-size: 18px 18px; mask-image: radial-gradient(ellipse at center, #000 41%, transparent 76%); container-type: inline-size; }
+.hero-art pre { position: absolute; margin: 0; color: var(--primary); font: 600 2.9cqi/.93 ui-monospace, Consolas, monospace; letter-spacing: -.02em; text-shadow: 0 0 15px var(--ring); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-art pre { animation: mark-in .85s ease-out both; }
   @keyframes mark-in { from { opacity: .4; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
